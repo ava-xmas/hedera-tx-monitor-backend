@@ -65,21 +65,17 @@ app.post("/report-txn", (req, res) => {
 // Endpoint for Flutter to poll for NEW transactions
 // URL: /poll-tx?lastId=0
 app.get("/poll-tx", (req, res) => {
-    // Ensure lastId is treated as an integer for comparison
     const lastId = parseInt(req.query.lastId) || 0;
-
     db.all(
         "SELECT * FROM transactions WHERE id > ? ORDER BY id ASC",
         [lastId],
         (err, rows) => {
-            if (err) {
-                console.error("DB SELECT Error:", err.message);
-                return res.status(500).json({ error: err.message });
-            }
-            res.json(rows);
+            if (err) return res.status(500).json({ error: err.message });
+            res.json(rows); // only return new transactions
         }
     );
 });
+
 
 // Endpoint for Flutter to get status of specific hashes
 // URL: /get-tx-statuses
